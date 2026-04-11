@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Horizon Totem | Secure Access</title>
     
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
@@ -62,13 +62,13 @@
             color: var(--text-main); 
             font-family: 'Inter', sans-serif;
             height: 100vh; 
-            overflow: hidden; 
+            overflow: hidden; /* Il body non scrolla, scrollano i contenitori interni */
             display: flex;
             flex-direction: column;
         }
 
         /* =========================================
-           BLOCCO PWA (INSTALL SCREEN)
+           BLOCCO PWA (INSTALL SCREEN) - ORA SCROLLABILE SU MOBILE
            ========================================= */
         #pwa-install-screen {
             position: absolute;
@@ -80,8 +80,10 @@
             align-items: center;
             justify-content: center;
             text-align: center;
-            padding: 40px;
+            padding: 40px 20px;
             background-image: radial-gradient(circle at 50% 0%, #112240 0%, transparent 70%);
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
         }
         
         .lock-icon {
@@ -112,14 +114,15 @@
             border: 1px solid var(--panel-border);
             padding: 30px;
             border-radius: 16px;
-            display: flex;
-            gap: 40px;
+            width: 100%;
+            max-width: 450px;
             text-align: left;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
         }
 
-        .instruction-col h4 {
+        .instructions-box h4 {
             color: var(--primary);
-            font-size: 14px;
+            font-size: 16px;
             text-transform: uppercase;
             letter-spacing: 1px;
             margin-bottom: 15px;
@@ -128,16 +131,34 @@
             gap: 8px;
         }
 
-        .instruction-col p {
-            font-size: 14px;
+        .instructions-box p {
+            font-size: 15px;
             color: var(--text-main);
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             gap: 10px;
-            margin-bottom: 10px;
+            margin-bottom: 15px;
+            line-height: 1.5;
         }
 
-        /* Contenitore App Reale (Nascosto di default) */
+        .instructions-box p i {
+            color: var(--primary);
+            font-size: 20px;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        /* Nasconde di default le istruzioni dinamiche */
+        #ios-safari-instructions,
+        #ios-chrome-instructions,
+        #android-instructions,
+        #desktop-instructions {
+            display: none;
+        }
+
+        /* =========================================
+           CONTENITORE APP REALE
+           ========================================= */
         #app-content {
             display: none; /* Verrà attivato dal JS se è una PWA */
             flex-direction: column;
@@ -157,6 +178,7 @@
             padding: 0 40px;
             box-shadow: 0 4px 20px rgba(0,0,0,0.5);
             z-index: 10;
+            flex-shrink: 0;
         }
 
         .brand { display: flex; align-items: center; gap: 15px; }
@@ -169,13 +191,14 @@
         .clock-time span { color: var(--primary); }
         .clock-date { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
 
-        /* LAYOUT PRINCIPALE A DUE COLONNE */
+        /* LAYOUT PRINCIPALE A DUE COLONNE (SCROLLABILE SU MOBILE) */
         .main-layout {
             flex: 1;
             display: flex;
             padding: 30px 40px;
             gap: 30px;
-            height: calc(100vh - 80px);
+            overflow-y: auto; /* IMPORTANTE: Permette lo scroll se tagliato */
+            -webkit-overflow-scrolling: touch;
         }
 
         /* COLONNA SINISTRA: Telemetria e Sistema */
@@ -220,7 +243,7 @@
         .hw-value.ok { color: var(--accent); text-shadow: 0 0 8px var(--accent-glow); }
 
         /* Terminale */
-        .terminal-panel { flex: 1; padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+        .terminal-panel { flex: 1; padding: 0; overflow: hidden; display: flex; flex-direction: column; min-height: 250px;}
         .terminal-header { padding: 15px 24px; margin: 0; background: rgba(0,0,0,0.4); }
         .terminal-body {
             flex: 1;
@@ -275,7 +298,6 @@
             border-radius: 20px;
         }
 
-        /* Angoli di puntamento */
         .qr-target-area::before, .qr-target-area::after,
         .qr-target-area .corner-bottom::before, .qr-target-area .corner-bottom::after {
             content: ''; position: absolute; width: 40px; height: 40px; border-color: var(--primary); border-style: solid;
@@ -295,6 +317,8 @@
         }
 
         #qrcode { width: 280px; height: 280px; display: flex; justify-content: center; align-items: center; }
+        /* Responsività estrema per il canvas del QR */
+        #qrcode img, #qrcode canvas { max-width: 100%; height: auto !important; }
 
         /* Barra di avanzamento Temporale */
         .progress-container {
@@ -332,30 +356,118 @@
 
         @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
+        /* =========================================
+           RESPONSIVITA' MOBILE E TABLET (100% IDONEO)
+           ========================================= */
+        @media (max-width: 900px) {
+            .top-bar {
+                padding: 0 20px;
+                height: 70px;
+            }
+            .brand i { font-size: 28px; }
+            .brand-text h1 { font-size: 20px; }
+            .clock-time { font-size: 20px; }
+            
+            .main-layout {
+                flex-direction: column; /* Collassa in verticale */
+                padding: 20px;
+                gap: 20px;
+            }
+            
+            .left-column {
+                flex: none;
+                width: 100%;
+            }
+
+            .scanner-card {
+                padding: 30px 20px;
+            }
+
+            .scanner-title { font-size: 24px; }
+            .scanner-desc { font-size: 14px; margin-bottom: 25px; }
+            
+            .terminal-panel {
+                height: 250px; /* Forza altezza per farlo scrollare internamente */
+            }
+        }
+
+        /* Smartphone in Orizzontale (Landscape) */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .top-bar {
+                height: 55px;
+                padding: 0 20px;
+            }
+            .brand i { font-size: 24px; }
+            .brand-text h1 { font-size: 18px; }
+            .clock-time { font-size: 18px; }
+            
+            .main-layout {
+                padding: 15px;
+                flex-direction: row; /* Mantiene colonne affiancate */
+            }
+            .left-column {
+                flex: 1;
+                min-width: 300px;
+            }
+            .right-column {
+                flex: 1;
+            }
+            .scanner-card {
+                padding: 20px;
+            }
+            #qrcode {
+                width: 160px;
+                height: 160px;
+            }
+            .progress-container {
+                margin-top: 20px;
+            }
+        }
     </style>
 </head>
 <body>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                .then(reg => console.log('Service Worker registrato con successo.', reg))
+                .catch(err => console.log('Service Worker fallito.', err));
+            });
+        }
+    </script>
 
     <div id="pwa-install-screen">
         <i class="ph-fill ph-shield-warning lock-icon"></i>
         <h1 class="pwa-title">ACCESSO BLOCCATO</h1>
         <p class="pwa-desc">
-            Per motivi di sicurezza e integrità del sistema, questo terminale <b>non può essere eseguito all'interno di un normale browser web</b>. Deve essere installato sul dispositivo come applicazione nativa aziendale (PWA).
+            Per motivi di sicurezza, questo terminale <b>non può essere eseguito all'interno di un normale browser web</b>. Deve essere installato sul dispositivo come applicazione nativa aziendale (PWA).
         </p>
         
-        <div class="instructions-box">
-            <div class="instruction-col">
-                <h4><i class="ph-fill ph-apple-logo"></i> Dispositivi Apple (iPad / iOS)</h4>
-                <p><i class="ph ph-export"></i> 1. Tocca l'icona "Condividi" nel menu in basso o in alto.</p>
+        <div class="instructions-box" id="instructions-container">
+            <div id="ios-safari-instructions">
+                <h4><i class="ph-fill ph-apple-logo"></i> iOS (Safari)</h4>
+                <p><i class="ph ph-export"></i> 1. Tocca l'icona "Condividi" in basso o in alto.</p>
                 <p><i class="ph ph-plus-square"></i> 2. Scorri e seleziona "Aggiungi a Schermata Home".</p>
-                <p><i class="ph ph-app-window"></i> 3. Apri l'app dalla schermata Home.</p>
+                <p><i class="ph ph-app-window"></i> 3. Apri il Totem dalla schermata Home.</p>
             </div>
             
-            <div class="instruction-col" style="border-left: 1px solid var(--border); padding-left: 40px;">
-                <h4><i class="ph-fill ph-android-logo"></i> Dispositivi Android / Chrome</h4>
+            <div id="ios-chrome-instructions">
+                <h4><i class="ph-fill ph-apple-logo"></i> iOS (Chrome/Altro)</h4>
+                <p><i class="ph ph-warning-circle" style="color: var(--warning);"></i> Su iPhone/iPad l'installazione è supportata <b>solo tramite Safari</b>.</p>
+                <p><i class="ph ph-arrow-square-out"></i> Apri questo link su Safari per installare l'app.</p>
+            </div>
+
+            <div id="android-instructions">
+                <h4><i class="ph-fill ph-android-logo"></i> Android</h4>
                 <p><i class="ph ph-dots-three-vertical"></i> 1. Tocca i tre puntini del menu del browser.</p>
                 <p><i class="ph ph-download-simple"></i> 2. Seleziona "Installa app" o "Aggiungi a Home".</p>
-                <p><i class="ph ph-app-window"></i> 3. Apri l'app dalla schermata Home.</p>
+                <p><i class="ph ph-app-window"></i> 3. Apri il Totem dalla schermata Home.</p>
+            </div>
+
+            <div id="desktop-instructions">
+                <h4><i class="ph ph-desktop"></i> Desktop</h4>
+                <p><i class="ph ph-download-simple"></i> Clicca sull'icona di installazione nella barra degli indirizzi in alto a destra o nel menu del browser.</p>
             </div>
         </div>
     </div>
@@ -440,45 +552,43 @@
 
     <script>
         // ========================================================
-        // 1. REGISTRAZIONE SERVICE WORKER (DEVE STARE FUORI DAL BLOCCO)
-        // ========================================================
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js')
-                .then(reg => console.log('Service Worker registrato con successo.', reg))
-                .catch(err => console.log('Service Worker fallito.', err));
-            });
-        }
-
-        // ========================================================
-        // 2. VERIFICA SISTEMA: CONTROLLO FORZATO PWA
+        // 2. VERIFICA SISTEMA E ISTRUZIONI DINAMICHE
         // ========================================================
         function isRunningAsPWA() {
-            // Controllo Standard (Chrome, Edge, Android)
             const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
             const isFullscreen = window.matchMedia('(display-mode: fullscreen)').matches;
-            
-            // Controllo specifico per Apple WebKit (iOS Safari)
             const isIosStandalone = window.navigator.standalone === true;
-
-            // Ritorna true se almeno uno dei controlli conferma che è installata
             return isStandalone || isFullscreen || isIosStandalone;
         }
 
-        // Aspetta che la pagina si carichi
-        window.addEventListener('DOMContentLoaded', () => {
+        function detectEnvironmentAndShowInstructions() {
             if (isRunningAsPWA()) {
-                // SE È UN'APP INSTALLATA: Nascondi il blocco e avvia il Totem
+                // SE È INSTALLATA: Avvia il Totem
                 document.getElementById('pwa-install-screen').style.display = 'none';
                 document.getElementById('app-content').style.display = 'flex';
-                
-                // Avvia le funzioni del Totem
                 initTotemApp();
-            } else {
-                // SE È NEL BROWSER: Mantieni bloccato e non avviare nulla.
-                console.warn("Avvio bloccato: Il terminale deve essere eseguito come PWA.");
+                return;
             }
-        });
+
+            // NON È INSTALLATA: Mostra istruzioni mirate
+            const userAgent = window.navigator.userAgent.toLowerCase();
+            const isIOS = /iphone|ipad|ipod/.test(userAgent);
+            const isSafari = /safari/.test(userAgent) && !/chrome|crios|crmo/.test(userAgent);
+
+            if (isIOS) {
+                if (isSafari) {
+                    document.getElementById('ios-safari-instructions').style.display = 'block';
+                } else {
+                    document.getElementById('ios-chrome-instructions').style.display = 'block';
+                }
+            } else if (/android/.test(userAgent)) {
+                document.getElementById('android-instructions').style.display = 'block';
+            } else {
+                document.getElementById('desktop-instructions').style.display = 'block';
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', detectEnvironmentAndShowInstructions);
 
         // ========================================================
         // LOGICA CORE DEL TOTEM (Eseguita solo se sbloccato)
@@ -488,16 +598,13 @@
             function updateClock() {
                 const now = new Date();
                 
-                // Orario
                 const ore = String(now.getHours()).padStart(2, '0');
                 const min = String(now.getMinutes()).padStart(2, '0');
                 const sec = String(now.getSeconds()).padStart(2, '0');
                 document.getElementById('live-time').innerHTML = `${ore}:${min}<span>:${sec}</span>`;
                 
-                // Data
                 const opzioniData = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-                let dataStr = now.toLocaleDateString('it-IT', opzioniData);
-                document.getElementById('live-date').innerText = dataStr;
+                document.getElementById('live-date').innerText = now.toLocaleDateString('it-IT', opzioniData);
             }
             setInterval(updateClock, 1000);
             updateClock();
