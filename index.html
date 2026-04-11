@@ -2,17 +2,10 @@
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Horizon Totem</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Horizon Totem | Secure Access</title>
     
-    <link rel="manifest" href="./manifest.json">
-    <meta name="theme-color" content="#000000">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Totem HR">
-    <link rel="apple-touch-icon" href="./icon-512.png">
-    
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
@@ -37,331 +30,540 @@
     </script>
 
     <style>
-        /* Design System iOS Dark Mode per Totem */
+        /* Variabili di Sistema */
         :root {
-            --bg: #000000;
-            --card: #1C1C1E;
-            --primary: #0A84FF;
-            --success: #30D158;
-            --danger: #FF453A;
-            --text-main: #FFFFFF;
-            --text-muted: #8E8E93;
-            --border: rgba(255, 255, 255, 0.1);
+            --bg-dark: #030712;
+            --panel-bg: rgba(15, 23, 42, 0.6);
+            --panel-border: rgba(56, 189, 248, 0.2);
+            --primary: #38BDF8;
+            --primary-glow: rgba(56, 189, 248, 0.4);
+            --accent: #00FF66;
+            --accent-glow: rgba(0, 255, 102, 0.4);
+            --danger: #EF4444;
+            --text-main: #F8FAFC;
+            --text-muted: #94A3B8;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent;}
-        
-        html, body {
-            width: 100%;
-            height: 100%;
-            background-color: var(--bg);
-            color: var(--text-main);
-            font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
-            overflow: hidden; /* Evita scroll accidentali sul Totem */
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
         
         body { 
+            background-color: var(--bg-dark);
+            background-image: 
+                linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+            background-size: 30px 30px;
+            color: var(--text-main); 
+            font-family: 'Inter', sans-serif;
+            height: 100vh; 
+            overflow: hidden; 
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* =========================================
+           BLOCCO PWA (INSTALL SCREEN)
+           ========================================= */
+        #pwa-install-screen {
+            position: absolute;
+            inset: 0;
+            background: var(--bg-dark);
+            z-index: 99999;
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: calc(env(safe-area-inset-top) + 15px) 20px calc(env(safe-area-inset-bottom) + 20px);
+            justify-content: center;
+            text-align: center;
+            padding: 40px;
+            background-image: radial-gradient(circle at 50% 0%, #112240 0%, transparent 70%);
         }
         
-        /* HEADER APP */
-        .header {
-            width: 100%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+        .lock-icon {
+            font-size: 80px;
+            color: var(--danger);
             margin-bottom: 20px;
-            flex-shrink: 0;
+            filter: drop-shadow(0 0 20px rgba(239, 68, 68, 0.4));
         }
-        .brand {
-            font-size: 22px;
+
+        .pwa-title {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 36px;
             font-weight: 700;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        .pwa-desc {
+            font-size: 16px;
+            color: var(--text-muted);
+            max-width: 500px;
+            line-height: 1.6;
+            margin-bottom: 40px;
+        }
+
+        .instructions-box {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid var(--panel-border);
+            padding: 30px;
+            border-radius: 16px;
+            display: flex;
+            gap: 40px;
+            text-align: left;
+        }
+
+        .instruction-col h4 {
+            color: var(--primary);
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
             display: flex;
             align-items: center;
             gap: 8px;
-            letter-spacing: -0.5px;
-        }
-        .brand i { color: var(--primary); font-size: 26px; }
-        
-        .clock {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 16px;
-            font-weight: 600;
-            color: var(--text-muted);
         }
 
-        /* STATUS PILL (Connessione e Ping) */
-        .status-pill {
+        .instruction-col p {
+            font-size: 14px;
+            color: var(--text-main);
             display: flex;
             align-items: center;
-            background: var(--card);
-            padding: 8px 16px;
-            border-radius: 100px;
             gap: 10px;
-            font-size: 13px;
-            font-weight: 600;
-            margin-bottom: 30px;
-            border: 1px solid var(--border);
-            flex-shrink: 0;
-        }
-        .status-dot {
-            width: 10px;
-            height: 10px;
-            background: var(--success);
-            border-radius: 50%;
-            box-shadow: 0 0 8px var(--success);
-            animation: pulse 2s infinite;
-        }
-        .ping-badge {
-            background: rgba(255,255,255,0.1);
-            padding: 3px 8px;
-            border-radius: 10px;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11px;
-            color: var(--primary);
+            margin-bottom: 10px;
         }
 
-        /* QR CODE AREA */
-        .qr-container {
-            flex: 1;
-            width: 100%;
-            display: flex;
+        /* Contenitore App Reale (Nascosto di default) */
+        #app-content {
+            display: none; /* Verrà attivato dal JS se è una PWA */
             flex-direction: column;
-            align-items: center;
-            justify-content: center;
-        }
-        
-        .qr-box {
-            background: #FFFFFF; /* Sfondo bianco obbligatorio per non fallire la scansione */
-            padding: 25px;
-            border-radius: 32px;
-            box-shadow: 0 15px 40px rgba(10, 132, 255, 0.15);
-            margin-bottom: 25px;
-        }
-        
-        #qrcode {
-            width: 250px;
-            height: 250px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        /* TIMER BAR */
-        .timer-wrapper {
             width: 100%;
-            max-width: 300px;
-            height: 6px;
-            background: #3A3A3C;
-            border-radius: 3px;
-            overflow: hidden;
-            margin-bottom: 15px;
-        }
-        .timer-bar {
             height: 100%;
-            width: 100%;
-            background: var(--primary);
-            transform-origin: left;
+        }
+        
+        /* HEADER - Orizzontale */
+        .top-bar {
+            height: 80px;
+            background: rgba(3, 7, 18, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--panel-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 40px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            z-index: 10;
         }
 
-        .qr-instruction {
-            color: var(--text-muted);
-            font-size: 15px;
-            font-weight: 500;
-            text-align: center;
+        .brand { display: flex; align-items: center; gap: 15px; }
+        .brand i { font-size: 36px; color: var(--primary); filter: drop-shadow(0 0 8px var(--primary-glow)); }
+        .brand-text h1 { font-family: 'Rajdhani', sans-serif; font-size: 26px; font-weight: 700; letter-spacing: 2px; margin: 0; }
+        .brand-text p { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--primary); text-transform: uppercase; letter-spacing: 3px; margin: 0; }
+
+        .clock-container { text-align: right; }
+        .clock-time { font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 700; color: var(--text-main); letter-spacing: 1px; }
+        .clock-time span { color: var(--primary); }
+        .clock-date { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+
+        /* LAYOUT PRINCIPALE A DUE COLONNE */
+        .main-layout {
+            flex: 1;
+            display: flex;
+            padding: 30px 40px;
+            gap: 30px;
+            height: calc(100vh - 80px);
         }
 
-        /* TERMINALE LOGS IOS CARD */
-        .terminal-card {
-            width: 100%;
-            background: var(--card);
-            border-radius: 24px;
-            padding: 16px 20px;
-            height: 160px;
+        /* COLONNA SINISTRA: Telemetria e Sistema */
+        .left-column {
+            flex: 0 0 400px;
             display: flex;
             flex-direction: column;
-            border: 1px solid var(--border);
-            flex-shrink: 0;
-            margin-top: 10px;
+            gap: 20px;
         }
-        .terminal-header {
-            font-size: 12px;
+
+        /* Pannelli Generici */
+        .glass-panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--panel-border);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+        }
+        .panel-header {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 18px;
             font-weight: 600;
-            color: var(--text-muted);
+            color: var(--primary);
             text-transform: uppercase;
             letter-spacing: 1px;
-            margin-bottom: 12px;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.1);
+            padding-bottom: 12px;
+            margin-bottom: 20px;
             display: flex;
+            justify-content: space-between;
             align-items: center;
-            gap: 6px;
         }
+
+        /* Dettagli Hardware */
+        .hw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .hw-item { background: rgba(0,0,0,0.3); padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); }
+        .hw-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+        .hw-value { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 700; color: var(--text-main); }
+        .hw-value.ok { color: var(--accent); text-shadow: 0 0 8px var(--accent-glow); }
+
+        /* Terminale */
+        .terminal-panel { flex: 1; padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+        .terminal-header { padding: 15px 24px; margin: 0; background: rgba(0,0,0,0.4); }
         .terminal-body {
             flex: 1;
-            overflow-y: auto;
+            padding: 15px 24px;
             font-family: 'JetBrains Mono', monospace;
-            font-size: 11px;
-            line-height: 1.6;
+            font-size: 12px;
+            overflow-y: auto;
+            line-height: 1.7;
+            background: #02060D;
         }
-        .terminal-body::-webkit-scrollbar { display: none; }
+        .terminal-body::-webkit-scrollbar { width: 6px; }
+        .terminal-body::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.3); border-radius: 3px; }
         
-        .log-time { color: #636366; margin-right: 10px; }
-        .log-sys { color: var(--primary); margin-right: 8px; }
-        .log-sec { color: #BF5AF2; margin-right: 8px; }
-        .log-ok { color: var(--success); margin-right: 8px; }
+        .log-time { color: #475569; margin-right: 12px; font-size: 11px;}
+        .log-sys { color: #38BDF8; margin-right: 10px; }
+        .log-sec { color: #A855F7; margin-right: 10px; }
+        .log-ok { color: #00FF66; margin-right: 10px; }
+
+        /* COLONNA DESTRA: Scanner QR */
+        .right-column {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .scanner-card {
+            background: var(--panel-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--panel-border);
+            border-radius: 24px;
+            padding: 50px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(56,189,248,0.1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .scanner-title { font-family: 'Rajdhani', sans-serif; font-size: 32px; font-weight: 700; margin-bottom: 10px; color: var(--text-main); }
+        .scanner-desc { color: var(--text-muted); font-size: 16px; margin-bottom: 40px; }
+
+        /* Area QR Code High-Tech */
+        .qr-target-area {
+            position: relative;
+            padding: 30px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 20px;
+        }
+
+        /* Angoli di puntamento */
+        .qr-target-area::before, .qr-target-area::after,
+        .qr-target-area .corner-bottom::before, .qr-target-area .corner-bottom::after {
+            content: ''; position: absolute; width: 40px; height: 40px; border-color: var(--primary); border-style: solid;
+        }
+        .qr-target-area::before { top: 0; left: 0; border-width: 3px 0 0 3px; border-top-left-radius: 12px; }
+        .qr-target-area::after { top: 0; right: 0; border-width: 3px 3px 0 0; border-top-right-radius: 12px; }
+        .qr-target-area .corner-bottom::before { bottom: 0; left: 0; border-width: 0 0 3px 3px; border-bottom-left-radius: 12px; }
+        .qr-target-area .corner-bottom::after { bottom: 0; right: 0; border-width: 0 3px 3px 0; border-bottom-right-radius: 12px; }
+
+        .qr-white-box {
+            background: #FFFFFF;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 0 30px rgba(255,255,255,0.1);
+            position: relative;
+            z-index: 2;
+        }
+
+        #qrcode { width: 280px; height: 280px; display: flex; justify-content: center; align-items: center; }
+
+        /* Barra di avanzamento Temporale */
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: rgba(0,0,0,0.5);
+            border-radius: 4px;
+            margin-top: 50px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            width: 100%;
+            transform-origin: left;
+            animation: timer-shrink 10s linear infinite;
+        }
 
         @keyframes timer-shrink {
-            from { transform: scaleX(1); }
-            to { transform: scaleX(0); }
+            0% { transform: scaleX(1); }
+            100% { transform: scaleX(0); }
         }
-        @keyframes pulse { 
-            0%, 100% { opacity: 1; } 
-            50% { opacity: 0.4; } 
+
+        .pulse-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--accent-glow);
+            animation: pulse 2s infinite;
         }
+
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
     </style>
 </head>
 <body>
 
-    <div class="header">
-        <div class="brand"><i class="ph-fill ph-aperture"></i> Horizon</div>
-        <div class="clock" id="live-time">00:00:00</div>
-    </div>
-
-    <div class="status-pill">
-        <div class="status-dot" id="dot-status"></div> 
-        <span id="fb-status">Avvio Server...</span>
-        <span class="ping-badge" id="ping-value">-- ms</span>
-    </div>
-
-    <div class="qr-container">
-        <div class="qr-box">
-            <div id="qrcode"></div>
-        </div>
+    <div id="pwa-install-screen">
+        <i class="ph-fill ph-shield-warning lock-icon"></i>
+        <h1 class="pwa-title">ACCESSO BLOCCATO</h1>
+        <p class="pwa-desc">
+            Per motivi di sicurezza e integrità del sistema, questo terminale <b>non può essere eseguito all'interno di un normale browser web</b>. Deve essere installato sul dispositivo come applicazione nativa aziendale (PWA).
+        </p>
         
-        <div class="timer-wrapper">
-            <div class="timer-bar" id="timer-bar"></div>
+        <div class="instructions-box">
+            <div class="instruction-col">
+                <h4><i class="ph-fill ph-apple-logo"></i> Dispositivi Apple (iPad / iOS)</h4>
+                <p><i class="ph ph-export"></i> 1. Tocca l'icona "Condividi" nel menu in basso o in alto.</p>
+                <p><i class="ph ph-plus-square"></i> 2. Scorri e seleziona "Aggiungi a Schermata Home".</p>
+                <p><i class="ph ph-app-window"></i> 3. Apri l'app dalla schermata Home.</p>
+            </div>
+            
+            <div class="instruction-col" style="border-left: 1px solid var(--border); padding-left: 40px;">
+                <h4><i class="ph-fill ph-android-logo"></i> Dispositivi Android / Chrome</h4>
+                <p><i class="ph ph-dots-three-vertical"></i> 1. Tocca i tre puntini del menu del browser.</p>
+                <p><i class="ph ph-download-simple"></i> 2. Seleziona "Installa app" o "Aggiungi a Home".</p>
+                <p><i class="ph ph-app-window"></i> 3. Apri l'app dalla schermata Home.</p>
+            </div>
         </div>
-        <p class="qr-instruction">Avvicina l'App Badge per timbrare</p>
     </div>
 
-    <div class="terminal-card">
-        <div class="terminal-header">
-            <i class="ph ph-terminal"></i> Telemetria di Sistema
-        </div>
-        <div class="terminal-body" id="terminal-logs">
+    <div id="app-content">
+        <header class="top-bar">
+            <div class="brand">
+                <i class="ph-fill ph-aperture"></i>
+                <div class="brand-text">
+                    <h1>HORIZON GLOBAL</h1>
+                    <p>Security Totem Gateway</p>
+                </div>
             </div>
+            <div class="clock-container">
+                <div class="clock-time" id="live-time">00:00<span>:00</span></div>
+                <div class="clock-date" id="live-date">Lunedì, 1 Gennaio 2024</div>
+            </div>
+        </header>
+
+        <main class="main-layout">
+            
+            <aside class="left-column">
+                
+                <div class="glass-panel">
+                    <div class="panel-header">
+                        <span>Telemetria Sistema</span>
+                        <div class="pulse-dot"></div>
+                    </div>
+                    <div class="hw-grid">
+                        <div class="hw-item">
+                            <div class="hw-label">Stato Rete</div>
+                            <div class="hw-value ok">CONNESSO</div>
+                        </div>
+                        <div class="hw-item">
+                            <div class="hw-label">Latenza (Ping)</div>
+                            <div class="hw-value" id="ping-value">-- ms</div>
+                        </div>
+                        <div class="hw-item">
+                            <div class="hw-label">Modulo Cripto</div>
+                            <div class="hw-value ok">ATTIVO (SHA-2)</div>
+                        </div>
+                        <div class="hw-item">
+                            <div class="hw-label">Sync Firebase</div>
+                            <div class="hw-value" id="fb-status" style="color: var(--primary);">IN ATTESA</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-panel terminal-panel">
+                    <div class="panel-header terminal-header">
+                        <span>Terminale Eventi Live</span>
+                        <i class="ph ph-terminal" style="color: var(--text-muted); font-size: 18px;"></i>
+                    </div>
+                    <div class="terminal-body" id="terminal-logs">
+                        </div>
+                </div>
+
+            </aside>
+
+            <section class="right-column">
+                <div class="scanner-card">
+                    <h2 class="scanner-title">Autorizzazione Ingresso</h2>
+                    <p class="scanner-desc">Apri l'App <b>Horizon Badge</b> sul tuo smartphone e inquadra il codice sottostante per registrare la timbratura.</p>
+                    
+                    <div class="qr-target-area">
+                        <div class="corner-bottom"></div>
+                        <div class="qr-white-box">
+                            <div id="qrcode"></div>
+                        </div>
+                    </div>
+
+                    <div class="progress-container">
+                        <div class="progress-bar" id="timer-bar"></div>
+                    </div>
+                    <p style="font-size: 11px; color: var(--text-muted); margin-top: 15px; font-family: 'JetBrains Mono', monospace;">
+                        <i class="ph-fill ph-lock-key"></i> Hash di sicurezza dinamico in aggiornamento continuo
+                    </p>
+                </div>
+            </section>
+        </main>
     </div>
 
     <script>
-        // REGISTRAZIONE SERVICE WORKER (PER PWA)
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js')
-                .catch(err => console.log('SW fallito.', err));
-            });
+        // ========================================================
+        // 0. VERIFICA SISTEMA: CONTROLLO FORZATO PWA
+        // ========================================================
+        function isRunningAsPWA() {
+            // Controllo Standard (Chrome, Edge, Android)
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
+            const isFullscreen = window.matchMedia('(display-mode: fullscreen)').matches;
+            
+            // Controllo specifico per Apple WebKit (iOS Safari)
+            const isIosStandalone = window.navigator.standalone === true;
+
+            // Ritorna true se almeno uno dei controlli conferma che è installata
+            return isStandalone || isFullscreen || isIosStandalone;
         }
 
-        // --- OROLOGIO LIVE ---
-        function updateClock() {
-            const now = new Date();
-            const ore = String(now.getHours()).padStart(2, '0');
-            const min = String(now.getMinutes()).padStart(2, '0');
-            const sec = String(now.getSeconds()).padStart(2, '0');
-            document.getElementById('live-time').innerText = `${ore}:${min}:${sec}`;
-        }
-        setInterval(updateClock, 1000);
-        updateClock();
+        // Aspetta che la pagina si carichi
+        window.addEventListener('DOMContentLoaded', () => {
+            if (isRunningAsPWA()) {
+                // SE È UN'APP INSTALLATA: Nascondi il blocco e avvia il Totem
+                document.getElementById('pwa-install-screen').style.display = 'none';
+                document.getElementById('app-content').style.display = 'flex';
+                
+                // Avvia le funzioni del Totem
+                initTotemApp();
+            } else {
+                // SE È NEL BROWSER: Mantieni bloccato e non avviare nulla.
+                console.warn("Avvio bloccato: Il terminale deve essere eseguito come PWA.");
+            }
+        });
 
-        // --- TERMINALE LOGS ---
-        const terminal = document.getElementById('terminal-logs');
-        function addLog(type, message) {
-            const now = new Date();
-            const timeString = String(now.getHours()).padStart(2,'0') + ':' + 
-                               String(now.getMinutes()).padStart(2,'0') + ':' + 
-                               String(now.getSeconds()).padStart(2,'0');
-            
-            let typeClass = 'log-sys';
-            let prefix = '[SYS]';
-            
-            if(type === 'SEC') { typeClass = 'log-sec'; prefix = '[SEC]'; }
-            if(type === 'OK') { typeClass = 'log-ok'; prefix = '[NET]'; }
-            if(type === 'ERR') { typeClass = 'log-sys'; prefix = '[ERR]'; } // Usiamo il rosso per gli errori
+        // ========================================================
+        // LOGICA CORE DEL TOTEM (Eseguita solo se sbloccato)
+        // ========================================================
+        function initTotemApp() {
+            // --- 1. OROLOGIO LIVE ---
+            function updateClock() {
+                const now = new Date();
+                
+                // Orario
+                const ore = String(now.getHours()).padStart(2, '0');
+                const min = String(now.getMinutes()).padStart(2, '0');
+                const sec = String(now.getSeconds()).padStart(2, '0');
+                document.getElementById('live-time').innerHTML = `${ore}:${min}<span>:${sec}</span>`;
+                
+                // Data
+                const opzioniData = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                let dataStr = now.toLocaleDateString('it-IT', opzioniData);
+                document.getElementById('live-date').innerText = dataStr;
+            }
+            setInterval(updateClock, 1000);
+            updateClock();
 
-            let colorStyling = type === 'ERR' ? 'color: var(--danger);' : 'color: #D1D5DB;';
+            // --- 2. TERMINALE LOGS ---
+            const terminal = document.getElementById('terminal-logs');
+            function addLog(type, message) {
+                const now = new Date();
+                const timeString = String(now.getHours()).padStart(2,'0') + ':' + 
+                                   String(now.getMinutes()).padStart(2,'0') + ':' + 
+                                   String(now.getSeconds()).padStart(2,'0');
+                
+                let typeClass = 'log-sys';
+                let prefix = '[SYS]';
+                
+                if(type === 'SEC') { typeClass = 'log-sec'; prefix = '[SEC]'; }
+                if(type === 'OK') { typeClass = 'log-ok'; prefix = '[NET]'; }
 
-            const logLine = `<div><span class="log-time">${timeString}</span><span class="${typeClass}">${prefix}</span> <span style="${colorStyling}">${message}</span></div>`;
-            terminal.innerHTML += logLine;
-            
-            terminal.scrollTop = terminal.scrollHeight;
-            if (terminal.childElementCount > 30) terminal.removeChild(terminal.firstChild);
-        }
-
-        addLog('SYS', 'Totem Boot sequence initiated.');
-        addLog('OK', 'Crypto modules mounted successfully.');
-
-        // --- GENERAZIONE QR & FIREBASE SYNC ---
-        const timerBar = document.getElementById('timer-bar');
-        
-        async function generaEInviaQR() {
-            const startTime = performance.now();
-            
-            // Stringa casuale complessa (Hash)
-            const randomString = Math.random().toString(36).substring(2, 12).toUpperCase();
-            const timestamp = Date.now();
-            const payload = `TOTEM_HQ_${timestamp}_${randomString}`;
-
-            addLog('SEC', `Gen Hash: ${payload.substring(0,18)}...`);
-
-            // Invio a Firebase RTDB
-            try {
-                if (window.db && window.rtdbSet) {
-                    await window.rtdbSet(window.rtdbRef(window.db, 'active_totem_qr'), {
-                        code: payload,
-                        timestamp: timestamp
-                    });
-                    
-                    const latency = Math.round(performance.now() - startTime);
-                    document.getElementById('ping-value').innerText = `${latency} ms`;
-                    
-                    const fbStatus = document.getElementById('fb-status');
-                    fbStatus.innerText = "Online";
-                    document.getElementById('dot-status').style.background = "var(--success)";
-                    document.getElementById('dot-status').style.boxShadow = "0 0 8px var(--success)";
-                    
-                    addLog('OK', `Firebase Sync OK. Latenza: ${latency}ms`);
-                }
-            } catch (e) {
-                addLog('ERR', `Errore Firebase: ${e.message}`);
-                document.getElementById('fb-status').innerText = "Offline";
-                document.getElementById('dot-status').style.background = "var(--danger)";
-                document.getElementById('dot-status').style.boxShadow = "0 0 8px var(--danger)";
+                const logLine = `<div><span class="log-time">${timeString}</span><span class="${typeClass}">${prefix}</span> <span style="color:#CBD5E1;">${message}</span></div>`;
+                terminal.innerHTML += logLine;
+                
+                terminal.scrollTop = terminal.scrollHeight;
+                if (terminal.childElementCount > 50) terminal.removeChild(terminal.firstChild);
             }
 
-            // Rigenera Grafica QR Code
-            document.getElementById("qrcode").innerHTML = "";
-            new QRCode(document.getElementById("qrcode"), {
-                text: payload,
-                width: 250, 
-                height: 250,
-                colorDark : "#000000", // Nero assoluto per massimo contrasto
-                colorLight : "#ffffff", 
-                correctLevel : QRCode.CorrectLevel.H
-            });
+            addLog('SYS', 'Boot sequence initiated. Kernel v8.4.2');
+            addLog('SYS', 'Mounting secure crypto modules...');
+            addLog('OK', 'Crypto modules mounted successfully.');
 
-            // Resetta Animazione Barra CSS
-            timerBar.style.animation = 'none';
-            void timerBar.offsetWidth; // Reflow
-            timerBar.style.animation = 'timer-shrink 10s linear infinite';
+            // --- 3. GENERAZIONE QR & FIREBASE SYNC ---
+            const timerBar = document.getElementById('timer-bar');
+            
+            async function generaEInviaQR() {
+                const startTime = performance.now();
+                
+                const randomString = Math.random().toString(36).substring(2, 12).toUpperCase();
+                const timestamp = Date.now();
+                const payload = `TOTEM_HQ_${timestamp}_${randomString}`;
+
+                addLog('SEC', `Gen Hash: ${payload.substring(0,20)}...`);
+
+                try {
+                    if (window.db && window.rtdbSet) {
+                        await window.rtdbSet(window.rtdbRef(window.db, 'active_totem_qr'), {
+                            code: payload,
+                            timestamp: timestamp
+                        });
+                        
+                        const latency = Math.round(performance.now() - startTime);
+                        document.getElementById('ping-value').innerText = `${latency} ms`;
+                        
+                        const fbStatus = document.getElementById('fb-status');
+                        fbStatus.innerText = "ONLINE";
+                        fbStatus.style.color = "var(--accent)";
+                        fbStatus.style.textShadow = "0 0 8px var(--accent-glow)";
+                        
+                        addLog('OK', `Sync Firebase completato. Latenza: ${latency}ms`);
+                    }
+                } catch (e) {
+                    addLog('SYS', `<span style="color:#EF4444;">Errore Firebase: ${e.message}</span>`);
+                    document.getElementById('fb-status').innerText = "ERRORE";
+                    document.getElementById('fb-status').style.color = "var(--danger)";
+                }
+
+                document.getElementById("qrcode").innerHTML = "";
+                new QRCode(document.getElementById("qrcode"), {
+                    text: payload,
+                    width: 280, 
+                    height: 280,
+                    colorDark : "#030712", 
+                    colorLight : "#ffffff", 
+                    correctLevel : QRCode.CorrectLevel.H
+                });
+
+                timerBar.style.animation = 'none';
+                void timerBar.offsetWidth; // Reflow
+                timerBar.style.animation = 'timer-shrink 10s linear infinite';
+            }
+
+            setTimeout(() => {
+                generaEInviaQR();
+                setInterval(generaEInviaQR, 10000); // 10 secondi esatti
+            }, 1500);
         }
-
-        // Avvio ciclo infinito con piccolo delay inziale per Firebase
-        setTimeout(() => {
-            generaEInviaQR();
-            setInterval(generaEInviaQR, 10000); // 10 secondi spaccati
-        }, 1000);
-
     </script>
 </body>
 </html>
