@@ -9,6 +9,13 @@
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Totem HR">
+    <link rel="apple-touch-icon" href="./icon-512.png">
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-app.js";
         import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-database.js";
@@ -433,7 +440,18 @@
 
     <script>
         // ========================================================
-        // 0. VERIFICA SISTEMA: CONTROLLO FORZATO PWA
+        // 1. REGISTRAZIONE SERVICE WORKER (DEVE STARE FUORI DAL BLOCCO)
+        // ========================================================
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                .then(reg => console.log('Service Worker registrato con successo.', reg))
+                .catch(err => console.log('Service Worker fallito.', err));
+            });
+        }
+
+        // ========================================================
+        // 2. VERIFICA SISTEMA: CONTROLLO FORZATO PWA
         // ========================================================
         function isRunningAsPWA() {
             // Controllo Standard (Chrome, Edge, Android)
